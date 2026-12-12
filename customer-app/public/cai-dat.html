@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e2f50" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="chōdo" />
+    <link rel="manifest" href="/app/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/app/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/app/favicon.svg" />
+    <title>chōdo · Đang cài đặt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root { --navy:#0e2f50; --paper:#fff; --muted:#d7e4ef; }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; min-height: 100%; }
+      body {
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        color: var(--paper);
+        background:
+          radial-gradient(1200px 600px at 50% -10%, #35638c 0%, transparent 55%),
+          linear-gradient(165deg, #0a223b, #0e2f50 55%, #1a4668);
+      }
+      .wrap { width: min(420px, 100%); text-align: center; }
+      .logo { font-size: 42px; font-weight: 700; letter-spacing: -0.05em; margin: 0 0 8px; }
+      .tag { margin: 0 0 28px; letter-spacing: 0.16em; text-transform: uppercase; font-size: 11px; opacity: 0.8; }
+      .spinner {
+        width: 42px; height: 42px; margin: 0 auto 18px;
+        border: 3px solid rgba(255,255,255,.25); border-top-color: #fff;
+        border-radius: 50%; animation: spin .8s linear infinite;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+      h1 { font-size: 26px; letter-spacing: -0.04em; margin: 0 0 10px; }
+      p { margin: 0; opacity: 0.92; line-height: 1.55; font-size: 15px; }
+      .btn {
+        display: block; width: 100%; margin-top: 22px; border: 0; border-radius: 0;
+        min-height: 54px; padding: 14px 16px; font: inherit; font-weight: 700;
+        background: #fff; color: var(--navy); cursor: pointer;
+      }
+      .btn:disabled { opacity: 0.65; cursor: wait; }
+      .btn.ghost { margin-top: 10px; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.35); font-weight: 600; }
+      .hint { margin-top: 16px; font-size: 13px; opacity: 0.8; }
+      .ios { text-align: left; margin-top: 18px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.06); }
+      .ios ol { margin: 8px 0 0; padding-left: 18px; line-height: 1.7; font-size: 14px; }
+      .hidden { display: none !important; }
+      .pulse { animation: pulse 1.4s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <p class="logo">chōdo</p>
+      <p class="tag">Cài ứng dụng</p>
+
+      <div id="state-loading">
+        <div class="spinner" aria-hidden="true"></div>
+        <h1>Đang bắt đầu cài đặt…</h1>
+        <p>Chuẩn bị icon chōdo trên màn hình chính. Không cần CH Play / App Store.</p>
+        <button id="btn-force" class="btn pulse" type="button">Chạm để cài ngay</button>
+        <p class="hint" id="loading-hint">Giữ màn hình này — hộp thoại cài sẽ hiện sớm.</p>
+      </div>
+
+      <div id="state-ready" class="hidden">
+        <h1>Sẵn sàng cài</h1>
+        <p>Bấm nút bên dưới để thêm chōdo vào máy.</p>
+        <button id="btn-install" class="btn pulse" type="button">Cài ngay</button>
+      </div>
+
+      <div id="state-done" class="hidden">
+        <h1>Đã cài xong</h1>
+        <p>Mở icon <b>chōdo</b> ngoài màn hình chính để dùng app.</p>
+        <a class="btn" href="/app/">Mở app</a>
+      </div>
+
+      <div id="state-ios" class="hidden">
+        <h1>Cài trên iPhone</h1>
+        <p>Safari không có nút cài tự động. Làm đúng 4 bước:</p>
+        <div class="ios">
+          <ol>
+            <li>Mở bằng <b>Safari</b></li>
+            <li>Bấm nút <b>Chia sẻ</b></li>
+            <li>Chọn <b>Thêm vào Màn hình chính</b></li>
+            <li>Đặt tên <b>chōdo</b> → Thêm</li>
+          </ol>
+        </div>
+        <a class="btn ghost" href="/app/">Dùng tạm trên trình duyệt</a>
+      </div>
+
+      <div id="state-manual" class="hidden">
+        <h1>Tiếp tục cài</h1>
+        <p id="manual-text">Chrome: menu <b>⋮</b> → <b>Cài đặt ứng dụng</b> / <b>Thêm vào màn hình chính</b>.</p>
+        <button id="btn-retry" class="btn" type="button">Thử cài lại</button>
+        <a class="btn ghost" href="/app/">Mở web tạm</a>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var deferred = null;
+        var prompted = false;
+        var installed = window.matchMedia('(display-mode: standalone)').matches
+          || window.navigator.standalone === true;
+        var ua = navigator.userAgent || '';
+        var isIOS = /iphone|ipad|ipod/i.test(ua)
+          || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        var isAndroid = /android/i.test(ua);
+
+        var els = {
+          loading: document.getElementById('state-loading'),
+          ready: document.getElementById('state-ready'),
+          done: document.getElementById('state-done'),
+          ios: document.getElementById('state-ios'),
+          manual: document.getElementById('state-manual'),
+          hint: document.getElementById('loading-hint'),
+          manualText: document.getElementById('manual-text'),
+        };
+
+        function show(name) {
+          Object.keys(els).forEach(function (k) {
+            if (els[k] && els[k].classList) els[k].classList.add('hidden');
+          });
+          // only state panels
+          ['loading', 'ready', 'done', 'ios', 'manual'].forEach(function (k) {
+            if (els[k]) els[k].classList.add('hidden');
+          });
+          if (els[name]) els[name].classList.remove('hidden');
+        }
+
+        async function doInstall() {
+          if (!deferred || prompted) return false;
+          prompted = true;
+          try {
+            deferred.prompt();
+            var choice = await deferred.userChoice;
+            deferred = null;
+            if (choice.outcome === 'accepted') {
+              show('done');
+              return true;
+            }
+            prompted = false;
+            show('manual');
+            els.manualText.innerHTML = 'Bạn đã hủy. Bấm <b>Thử cài lại</b> hoặc dùng menu Chrome <b>⋮ → Cài đặt ứng dụng</b>.';
+            return false;
+          } catch (err) {
+            prompted = false;
+            show('manual');
+            return false;
+          }
+        }
+
+        function armGestureInstall() {
+          function once(e) {
+            if (!deferred) return;
+            e.preventDefault();
+            doInstall();
+          }
+          document.body.addEventListener('pointerdown', once, { once: true, passive: false });
+          document.body.addEventListener('click', once, { once: true });
+        }
+
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferred = e;
+          show('ready');
+          // Thử gọi ngay; Chrome thường cần gesture → nút "Cài ngay" / chạm
+          doInstall().then(function (ok) {
+            if (!ok && deferred) armGestureInstall();
+          });
+        });
+
+        window.addEventListener('appinstalled', function () {
+          deferred = null;
+          show('done');
+        });
+
+        document.getElementById('btn-force').addEventListener('click', function () {
+          if (deferred) doInstall();
+          else {
+            els.hint.textContent = 'Đang chờ Chrome… chạm lại sau 1–2 giây.';
+          }
+        });
+        document.getElementById('btn-install').addEventListener('click', function () {
+          doInstall();
+        });
+        document.getElementById('btn-retry').addEventListener('click', function () {
+          if (deferred) {
+            prompted = false;
+            doInstall();
+          } else {
+            location.reload();
+          }
+        });
+
+        // Đăng ký SW sớm để đủ điều kiện cài PWA
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(function () {});
+        }
+
+        if (installed) {
+          show('done');
+        } else if (isIOS) {
+          show('ios');
+        } else {
+          show('loading');
+          // Sau vài giây vẫn chưa có beforeinstallprompt → hướng dẫn tay
+          setTimeout(function () {
+            if (!deferred && !installed && !isIOS) {
+              show('manual');
+              if (isAndroid) {
+                els.manualText.innerHTML =
+                  'Mở menu Chrome <b>⋮</b> → chọn <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>.';
+              } else {
+                els.manualText.textContent =
+                  'Hãy mở link này trên điện thoại (Chrome/Edge Android) để cài app.';
+              }
+            }
+          }, 4500);
+        }
+      })();
+    </script>
+  </body>
+</html>
